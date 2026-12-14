@@ -1,0 +1,32 @@
+GFP - Gestion financière personnelle et familiale (version web hors connexion)
+==========================================================================
+
+INSTALLATION (une seule fois, avec internet)
+1. Mettez les 5 fichiers (index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png)
+   sur un hébergement HTTPS gratuit (GitHub Pages, Netlify Drop...).
+2. Ouvrez l'adresse sur le téléphone, puis "Ajouter à l'écran d'accueil".
+3. Ensuite l'application s'ouvre et fonctionne sans internet.
+Le chiffrement des sauvegardes et le mode hors connexion exigent HTTPS (ou localhost).
+
+PREMIERS PAS
+- Accueil > Ajouter un compte (Caisse, Banque, Mobile Money, Épargne) avec son solde initial.
+- Opérations > "+" : dépense, revenu ou transfert. La catégorie détermine le compte comptable (602 Alimentation, 603 Transport...).
+- Budgets : un plafond par catégorie et par mois. Les alertes (75 / 90 / 100 %) apparaissent seules sur l'Accueil.
+- Plus : Comptes, Patrimoine, Dettes et créances, Rapports (PDF / CSV), Contrôle comptable, Réglages.
+
+PRINCIPES COMPTABLES
+- Partie double : chaque opération a des écritures débit/crédit équilibrées (plan comptable simplifié).
+- Aucun solde n'est saisi : il est recalculé depuis les écritures. Un découvert est refusé.
+- Une opération validée n'est jamais modifiée ni effacée : on l'annule (contre-passation). L'annulation est refusée si elle rendrait un compte ou un objectif négatif.
+- Montants entiers (pas de centimes). Dates AAAA-MM-JJ.
+- Plus > Contrôle comptable : balance des comptes, détection d'anomalies, journal d'audit, export du journal (CSV pour un comptable).
+
+SAUVEGARDE (important)
+- Les données sont uniquement sur CET appareil. Vider les données du navigateur les supprime.
+- Réglages > Créer une sauvegarde : fichier .gfp chiffré (AES-256-GCM, mot de passe >= 10 caractères). Mot de passe perdu = fichier irrécupérable.
+- Pour changer de téléphone : sauvegarde sur l'ancien, Restaurer sur le nouveau.
+- Le code PIN verrouille l'écran ; il ne chiffre pas les données du navigateur.
+
+NON INCLUS DANS CETTE VERSION
+- Synchronisation entre téléphones (possible sur le modèle de Suivi Eau avec Firebase).
+- Pièces jointes, rappels / notifications système, échéanciers de remboursement automatiques.

@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176B57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GFP – Gestion financière</title>
+<style>
+:root{--p:#176B57;--pd:#0f4d3e;--bg:#f5f7f6;--c:#fff;--t:#16221e;--m:#5b6b66;--l:#dfe7e4;--pos:#12804f;--neg:#b3261e;--warn:#a05a00;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1513;--c:#18211e;--t:#e8f0ed;--m:#97a8a2;--l:#2a3833;--pos:#4cc68a;--neg:#ff8a80;--warn:#f0b35a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+body.noscroll{overflow:hidden}
+header{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+header h1{font-size:18px;margin:0;flex:1}header button{background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:2px 8px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
+.card.hero{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border:0}.hero .muted{color:#d5ebe4}
+.card.note{border-color:var(--warn)}.card.note.bad{border-color:var(--neg)}
+.k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.8}.big{font-size:28px;font-weight:700;margin:2px 0}.val{font-size:20px;font-weight:700}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .card{margin:0 0 10px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:3px 0}
+.muted,small.muted{color:var(--m);font-size:13px}.center{text-align:center}.pos{color:var(--pos)}.neg{color:var(--neg)}
+h4{margin:16px 4px 8px;font-size:14px;color:var(--m);text-transform:uppercase;letter-spacing:.05em}
+hr{border:0;border-top:1px solid var(--l);margin:8px 0}
+.bar{height:8px;background:var(--l);border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--p);border-radius:8px}.bar i.warn{background:#e0a030}.bar i.bad{background:var(--neg)}
+.sub{margin-top:8px}
+.tag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--l);color:var(--m);margin-left:6px;vertical-align:middle}
+.tag.bad{background:var(--neg);color:#fff}.tag.warn{background:#f6e3c0;color:#7a4700}.tag.ok{background:#cdeedd;color:#0b5a37}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:var(--r);padding:11px 14px;margin:0 0 8px;font:inherit;cursor:pointer}
+.item.dim{opacity:.55}.item.big{padding:16px}
+.empty{text-align:center;color:var(--m);padding:28px 12px}
+.monthbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.monthbar button{background:var(--c);border:1px solid var(--l);border-radius:10px;width:42px;height:38px;font-size:22px;color:var(--t)}
+.filters{display:flex;gap:8px;margin-bottom:10px}.filters input,.filters select{flex:1;min-width:0}
+input,select,textarea{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px;width:100%}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--t);padding:10px 14px}
+button.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}button.danger{border-color:var(--neg);color:var(--neg)}button.pri.danger{background:var(--neg);color:#fff}
+button.mini{padding:4px 10px;font-size:13px}button.wide{width:100%;margin-top:8px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}.btns.left{justify-content:flex-start}
+.fab{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;border:0;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav#tabs button{flex:1;border:0;border-radius:0;background:none;font-size:11px;color:var(--m);padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs button span{font-size:20px;line-height:1}nav#tabs button.on{color:var(--p);font-weight:700}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}#sheet.open{display:flex}
+.panel{background:var(--c);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.panel h3{margin:0 0 8px}.fld{display:block;margin:10px 0}.fld span{display:block;font-size:13px;color:var(--m);margin-bottom:4px}.fld small{color:var(--m);font-size:12px}
+.err{color:var(--neg);font-size:14px;margin-top:8px;min-height:1px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.tbl th{text-align:left;color:var(--m);font-weight:600;border-bottom:1px solid var(--l);padding:4px}.tbl td{padding:5px 4px;border-bottom:1px solid var(--l)}.r{text-align:right!important}
+.aud{border-bottom:1px solid var(--l);padding:3px 0;font-size:12px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:10px;max-width:90vw;opacity:0;pointer-events:none;transition:.2s;z-index:40;font-size:14px}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--neg)}
+#lock{position:fixed;inset:0;background:var(--p);display:none;align-items:center;justify-content:center;z-index:50}#lock.open{display:flex}
+.lockbox{background:var(--c);padding:24px;border-radius:18px;width:min(320px,90vw);text-align:center}.lockbox input{text-align:center;font-size:24px;letter-spacing:.3em;margin:8px 0}.lockbox button{width:100%;margin-top:10px}.logo{font-size:30px;font-weight:800;color:var(--p)}
+@media print{header,nav,.fab,#toast{display:none}body{padding:0}}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Retour" style="visibility:hidden">‹</button><h1 id="title">GFP</h1></header>
+<main id="main"></main>
+<nav id="tabs"></nav>
+<div id="sheet"></div><div id="toast" role="status"></div><div id="lock"></div>
+<script>
+/* ===== GFP — noyau comptable pur (sans DOM), testable sous Node =====
+   Montants : entiers en FCFA. Dates : chaînes 'AAAA-MM-JJ'.
+   Règle d'or : un solde n'est jamais saisi, il est recalculé depuis les écritures. */
+'use strict';
+const FIN_TYPES = { caisse: '530', banque: '512', mobile_money: '571', epargne: '580' };
+const FIN_LABELS = { caisse: 'Caisse', banque: 'Banque', mobile_money: 'Mobile Money', epargne: 'Épargne' };
+const OP_LABELS = { revenu: 'Revenu', depense: 'Dépense', transfert: 'Transfert', acquisition: 'Acquisition', cession: 'Cession',
+  dette: 'Dette reçue', creance: 'Prêt accordé', reglement_dette: 'Remboursement', reglement_creance: 'Encaissement créance',
+  epargne: 'Épargne', solde_initial: 'Solde initial', annulation: 'Annulation' };
+
+function newDB() {
+  const D = { v: 1, seq: {}, members: [], accounts: [], fin: [], cats: [], ops: [], budgets: [], goals: [], assets: [],
+    commitments: [], audit: [], prefs: { currency: 'FCFA', pin: null } };
+  [['101', 'Capital initial', 1, 'capitaux'], ['211', 'Immobilisations', 2, 'actif'], ['401', 'Dettes envers les tiers', 4, 'passif'],
+   ['411', 'Créances sur les tiers', 4, 'actif'], ['164', 'Emprunts', 4, 'passif'], ['512', 'Banque', 5, 'actif'], ['530', 'Caisse', 5, 'actif'],
+   ['571', 'Mobile Money', 5, 'actif'], ['580', 'Épargne disponible', 5, 'actif'], ['601', 'Dépenses courantes', 6, 'charge'],
+   ['602', 'Dépenses alimentaires', 6, 'charge'], ['603', 'Transport', 6, 'charge'], ['604', 'Santé', 6, 'charge'],
+   ['605', 'Logement', 6, 'charge'], ['606', 'Éducation', 6, 'charge'], ['607', 'Intérêts et frais', 6, 'charge'],
+   ['701', 'Revenus professionnels', 7, 'produit'], ['702', 'Loyers perçus', 7, 'produit'], ['703', 'Autres revenus', 7, 'produit'],
+   ['704', 'Intérêts reçus', 7, 'produit']].forEach(a => D.accounts.push({ id: nid(D, 'acc'), code: a[0], name: a[1], cls: a[2], nature: a[3], active: true }));
+  [['Salaire', 'revenu', '701'], ['Loyer perçu', 'revenu', '702'], ['Autres revenus', 'revenu', '703'],
+   ['Alimentation', 'depense', '602'], ['Transport', 'depense', '603'], ['Santé', 'depense', '604'], ['Logement', 'depense', '605'],
+   ['Éducation', 'depense', '606'], ['Autres dépenses', 'depense', '601']]
+    .forEach(c => D.cats.push({ id: nid(D, 'cat'), name: c[0], type: c[1], acc: accByCode(D, c[2]).id, active: true }));
+  return D;
+}
+function nid(D, k) { D.seq[k] = (D.seq[k] || 0) + 1; return D.seq[k]; }
+function accByCode(D, code) { const a = D.accounts.find(x => x.code === code); if (!a) throw new Error('Compte comptable ' + code + ' introuvable.'); return a; }
+function byId(arr, id) { return arr.find(x => x.id === id); }
+function today() { const d = new Date(); return ymd(d); }
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function validDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))) === s; }
+function isInt(n) { return Number.isSafeInteger(n); }
+
+/* Transaction : tout ou rien. En cas d'erreur la base est restaurée à l'identique. */
+function tx(D, fn) {
+  const snap = JSON.stringify(D);
+  try { return fn(); } catch (e) {
+    const old = JSON.parse(snap);
+    for (const k of Object.keys(D)) delete D[k];
+    Object.assign(D, old);
+    throw e;
+  }
+}
+function log(D, entity, id, action, info) { D.audit.push({ t: new Date().toISOString(), entity, id, action, info: info || '' }); if (D.audit.length > 2000) D.audit.splice(0, D.audit.length - 2000); }
+
+/* ---------- règles de partie double ---------- */
+function validateEntries(amount, entries) {
+  if (!isInt(amount) || amount <= 0 || !Array.isArray(entries) || entries.length < 2 ||
+      entries.some(e => !isInt(e.amt) || e.amt <= 0 || (e.dir !== 'D' && e.dir !== 'C')))
+    throw new Error('Opération invalide : montant entier positif, sens autorisé et au moins deux écritures requis.');
+  const d = entries.filter(e => e.dir === 'D').reduce((s, e) => s + e.amt, 0);
+  const c = entries.filter(e => e.dir === 'C').reduce((s, e) => s + e.amt, 0);
+  if (d !== c || d !== amount) throw new Error('Écritures déséquilibrées : débits et crédits doivent être égaux au montant de l’opération.');
+}
+const ledgerOps = D => D.ops.filter(o => o.status === 'validee');                 // comptabilité : tout, y compris les annulations
+const businessOps = D => D.ops.filter(o => o.status === 'validee' && !o.rev && !o.revOf); // analyses : sans les paires annulées
+
+function finBalance(D, finId, extra) {
+  let b = 0;
+  for (const o of ledgerOps(D)) for (const e of o.entries) if (e.fin === finId) b += e.dir === 'D' ? e.amt : -e.amt;
+  return b;
+}
+function finBalances(D) {
+  const m = new Map(D.fin.map(f => [f.id, 0]));
+  for (const o of ledgerOps(D)) for (const e of o.entries) if (e.fin != null && m.has(e.fin)) m.set(e.fin, m.get(e.fin) + (e.dir === 'D' ? e.amt : -e.amt));
+  return m;
+}
+function checkEntryRefs(D, entries) {
+  for (const e of entries) {
+    const acc = byId(D.accounts, e.acc);
+    if (!acc || !acc.active) throw new Error('Compte comptable introuvable ou inactif.');
+    if (acc.cls === 5 && e.fin == null) throw new Error('Toute écriture de trésorerie doit être rattachée à un compte financier.');
+    if (e.fin != null) {
+      const f = byId(D.fin, e.fin);
+      if (!f || f.acc !== e.acc || acc.cls !== 5) throw new Error('Le compte financier doit correspondre au compte comptable de trésorerie.');
+    }
+  }
+}
+function checkNoOverdraft(D, entries) {
+  const out = new Map();
+  for (const e of entries) if (e.fin != null) out.set(e.fin, (out.get(e.fin) || 0) + (e.dir === 'C' ? e.amt : -e.amt));
+  for (const [fid, need] of out) if (need > 0 && finBalance(D, fid) < need) {
+    throw new Error('Solde insuffisant sur « ' + byId(D.fin, fid).name + ' » (' + fmt(finBalance(D, fid)) + ' disponible).');
+  }
+}
+function newRef(D, prefix) { return (prefix || 'GFP') + '-' + String(nid(D, 'ref')).padStart(6, '0'); }
+
+/* Enregistre une opération (validée ou brouillon). Retourne l'id. */
+function post(D, p) {
+  return tx(D, () => {
+    if (!p.label || !String(p.label).trim()) throw new Error('Le libellé de l’opération est obligatoire.');
+    if (!validDate(p.date)) throw new Error('Date invalide.');
+    validateEntries(p.amount, p.entries);
+    checkEntryRefs(D, p.entries);
+    if (!p.draft) checkNoOverdraft(D, p.entries);
+    const op = { id: nid(D, 'op'), ref: newRef(D), type: p.type, date: p.date, label: String(p.label).trim(), amount: p.amount,
+      cat: p.cat || null, member: p.member || null, note: p.note || '', status: p.draft ? 'brouillon' : 'validee',
+      rev: null, revOf: null, entries: p.entries.map(e => ({ acc: e.acc, fin: e.fin == null ? null : e.fin, dir: e.dir, amt: e.amt })), created: new Date().toISOString() };
+    D.ops.push(op);
+    log(D, 'operation', op.id, p.draft ? 'brouillon' : 'validation', op.type + '|' + op.label + '|' + op.amount);
+    return op.id;
+  });
+}
+function validateDraft(D, opId) {
+  return tx(D, () => {
+    const o = byId(D.ops, opId);
+    if (!o || o.status !== 'brouillon') throw new Error('Brouillon introuvable.');
+    checkEntryRefs(D, o.entries); checkNoOverdraft(D, o.entries);
+    o.status = 'validee'; log(D, 'operation', o.id, 'validation', 'depuis brouillon');
+  });
+}
+function deleteDraft(D, opId) {
+  const i = D.ops.findIndex(o => o.id === opId && o.status === 'brouillon');
+  if (i < 0) throw new Error('Seul un brouillon peut être supprimé.');
+  D.ops.splice(i, 1); log(D, 'operation', opId, 'suppression_brouillon');
+}
+
+/* ---------- comptes financiers ---------- */
+function createFinAccount(D, p) {
+  return tx(D, () => {
+    const name = (p.name || '').trim();
+    if (!name) throw new Error('Nom du compte obligatoire.');
+    if (!FIN_TYPES[p.type]) throw new Error('Type de compte invalide.');
+    if (!isInt(p.opening) || p.opening < 0) throw new Error('Solde initial invalide.');
+    if (D.fin.some(f => f.active && f.name.toLowerCase() === name.toLowerCase())) throw new Error('Un compte actif porte déjà ce nom.');
+    const acc = accByCode(D, FIN_TYPES[p.type]);
+    const f = { id: nid(D, 'fin'), name, type: p.type, inst: p.inst || '', acc: acc.id, min: p.min || 0, active: true };
+    D.fin.push(f);
+    if (p.opening > 0) {
+      post(D, { type: 'solde_initial', label: 'Solde initial – ' + name, amount: p.opening, date: p.date || today(), entries: [
+        { acc: acc.id, fin: f.id, dir: 'D', amt: p.opening }, { acc: accByCode(D, '101').id, dir: 'C', amt: p.opening }] });
+    }
+    log(D, 'compte_financier', f.id, 'creation', name + '|' + p.type);
+    return f.id;
+  });
+}
+function closeFinAccount(D, id) {
+  const f = byId(D.fin, id); if (!f) throw new Error('Compte introuvable.');
+  if (finBalance(D, id) !== 0) throw new Error('Le solde doit être nul pour clôturer le compte.');
+  if (D.goals.some(g => g.fin === id && g.status !== 'clos')) throw new Error('Un objectif d’épargne utilise ce compte.');
+  f.active = false; log(D, 'compte_financier', id, 'cloture');
+}
+
+/* ---------- opérations courantes ---------- */
+function postSimple(D, p) { // p: type revenu|depense|transfert, fin, dest, cat, amount, date, label
+  const f = byId(D.fin, p.fin);
+  if (!f || !f.active) throw new Error('Compte financier introuvable ou clôturé.');
+  let entries;
+  if (p.type === 'revenu' || p.type === 'depense') {
+    const cat = byId(D.cats, p.cat);
+    const acc = cat && cat.type === p.type ? byId(D.accounts, cat.acc) : accByCode(D, p.type === 'revenu' ? '703' : '601');
+    entries = p.type === 'revenu'
+      ? [{ acc: f.acc, fin: f.id, dir: 'D', amt: p.amount }, { acc: acc.id, dir: 'C', amt: p.amount }]
+      : [{ acc: acc.id, dir: 'D', amt: p.amount }, { acc: f.acc, fin: f.id, dir: 'C', amt: p.amount }];
+  } else if (p.type === 'transfert') {
+    const t = byId(D.fin, p.dest);
+    if (!t || !t.active) throw new Error('Compte de destination introuvable ou clôturé.');
+    if (t.id === f.id) throw new Error('Les comptes source et destination doivent être différents.');
+    entries = [{ acc: t.acc, fin: t.id, dir: 'D', amt: p.amount }, { acc: f.acc, fin: f.id, dir: 'C', amt: p.amount }];
+  } else throw new Error('Type d’opération invalide.');
+  return post(D, { type: p.type, label: p.label, amount: p.amount, date: p.date, entries, cat: p.type === 'transfert' ? null : p.cat, member: p.member, note: p.note, draft: p.draft });
+}
+
+/* ---------- annulation par contre-passation ---------- */
+function reverse(D, opId, reason) {
+  return tx(D, () => {
+    const o = byId(D.ops, opId);
+    if (!o) throw new Error('Opération introuvable.');
+    if (o.status !== 'validee' || o.rev || o.revOf || o.type === 'annulation') throw new Error('Seule une opération métier validée et non annulée peut être annulée.');
+    const com = D.commitments.find(c => c.op === opId);
+    if (com && com.settlements.some(s => byId(D.ops, s.op) && !byId(D.ops, s.op).rev)) throw new Error('Impossible d’annuler la création d’un engagement déjà réglé.');
+    const asset = D.assets.find(a => a.events.some(ev => ev.op === opId));
+    if (asset) {
+      const ev = asset.events.find(e => e.op === opId);
+      if (ev.type === 'acquisition' && asset.events.some(e => e.type === 'cession' && !byId(D.ops, e.op).rev)) throw new Error('Annulez d’abord la cession de ce bien.');
+    }
+    const entries = o.entries.map(e => ({ acc: e.acc, fin: e.fin, dir: e.dir === 'D' ? 'C' : 'D', amt: e.amt }));
+    const r = { id: nid(D, 'op'), ref: newRef(D, 'GFP-ANN'), type: 'annulation', date: today(), label: 'Annulation : ' + o.label, amount: o.amount,
+      cat: o.cat, member: o.member, note: reason || '', status: 'validee', rev: null, revOf: o.id, entries, created: new Date().toISOString() };
+    D.ops.push(r); o.rev = r.id;
+    // Une annulation ne doit jamais rendre un compte négatif (même règle que les opérations normales).
+    const bal = finBalances(D);
+    for (const [fid, b] of bal) if (b < 0) throw new Error('Annulation refusée : le solde de « ' + byId(D.fin, fid).name + ' » deviendrait négatif.');
+    // Modules liés
+    for (const g of D.goals) if (g.moves.some(m => m.op === opId) && goalBalance(D, g) < 0) throw new Error('Annulation refusée : l’objectif « ' + g.name + ' » deviendrait négatif.');
+    if (asset) { const ev = asset.events.find(e => e.op === opId); asset.status = ev.type === 'acquisition' ? 'annule' : 'actif'; }
+    if (com) { /* statut dérivé */ }
+    log(D, 'operation', o.id, 'annulation', 'contrepassation:' + r.id);
+    return r.id;
+  });
+}
+
+/* ---------- analyses ---------- */
+function periodTotals(D, from, toIncl, member) {
+  let income = 0, expense = 0; const byCat = { revenu: {}, depense: {} };
+  for (const o of businessOps(D)) {
+    if (o.date < from || o.date > toIncl) continue;
+    if (member && o.member !== member) continue;
+    if (o.type !== 'revenu' && o.type !== 'depense') continue;
+    const k = o.cat || 0;
+    byCat[o.type][k] = (byCat[o.type][k] || 0) + o.amount;
+    if (o.type === 'revenu') income += o.amount; else expense += o.amount;
+  }
+  return { income, expense, net: income - expense, byCat };
+}
+function monthRange(y, m) { // m: 1..12
+  const last = new Date(y, m, 0).getDate();
+  return [y + '-' + String(m).padStart(2, '0') + '-01', y + '-' + String(m).padStart(2, '0') + '-' + String(last).padStart(2, '0')];
+}
+
+/* ---------- budgets ---------- */
+function createBudget(D, p) {
+  return tx(D, () => {
+    if (!p.name || !p.name.trim()) throw new Error('Nom du budget obligatoire.');
+    if (!validDate(p.start) || !validDate(p.end) || p.end < p.start) throw new Error('Période du budget invalide.');
+    const lines = [];
+    for (const [cid, v] of Object.entries(p.limits || {})) {
+      const cat = byId(D.cats, +cid);
+      if (!cat || cat.type !== 'depense') throw new Error('Une ligne de budget doit utiliser une catégorie de dépense.');
+      if (!isInt(v) || v <= 0) throw new Error('Chaque plafond budgétaire doit être un entier positif.');
+      lines.push({ cat: cat.id, planned: v });
+    }
+    if (!lines.length) throw new Error('Définissez au moins un plafond.');
+    const b = { id: nid(D, 'bud'), name: p.name.trim(), start: p.start, end: p.end, member: p.member || null, lines };
+    D.budgets.push(b); log(D, 'budget', b.id, 'creation', b.name); return b.id;
+  });
+}
+function budgetProgress(D, b) {
+  return b.lines.map(l => {
+    let spent = 0;
+    for (const o of businessOps(D)) if (o.type === 'depense' && o.cat === l.cat && o.date >= b.start && o.date <= b.end && (!b.member || o.member === b.member)) spent += o.amount;
+    const pct = spent * 100 / l.planned;
+    return { cat: l.cat, name: (byId(D.cats, l.cat) || { name: '?' }).name, planned: l.planned, spent, remaining: l.planned - spent, pct,
+      level: pct >= 100 ? 'urgent' : pct >= 90 ? 'attention' : pct >= 75 ? 'information' : null };
+  });
+}
+function budgetAlerts(D, ref) {
+  const t = ref || today(), out = [];
+  for (const b of D.budgets) if (b.end >= t && b.start <= t) for (const l of budgetProgress(D, b)) if (l.level) out.push({ budget: b.name, ...l });
+  return out.sort((a, b) => b.pct - a.pct);
+}
+
+/* ---------- épargne ---------- */
+function createGoal(D, p) {
+  return tx(D, () => {
+    if (!p.name || !p.name.trim() || !isInt(p.target) || p.target <= 0) throw new Error('Objectif et montant cible obligatoires.');
+    const f = byId(D.fin, p.fin);
+    if (!f || !f.active || f.type !== 'epargne') throw new Error('Sélectionnez un compte financier de type épargne actif.');
+    if (p.due && !validDate(p.due)) throw new Error('Échéance invalide.');
+    const g = { id: nid(D, 'goal'), name: p.name.trim(), kind: p.kind || 'libre', target: p.target, due: p.due || null, fin: f.id, status: 'actif', created: today(), moves: [] };
+    D.goals.push(g); log(D, 'epargne', g.id, 'creation', g.name); return g.id;
+  });
+}
+function goalBalance(D, g) {
+  let b = 0;
+  for (const m of g.moves) { const o = byId(D.ops, m.op); if (o && o.status === 'validee' && !o.rev) b += m.type === 'versement' ? m.amt : -m.amt; }
+  return b;
+}
+function goalStatus(D, g) { return g.status === 'clos' ? 'clos' : goalBalance(D, g) >= g.target ? 'atteint' : 'en_cours'; }
+function goalMove(D, p) { // p: goal, counter(fin id), amount, deposit, date, note
+  return tx(D, () => {
+    const g = byId(D.goals, p.goal); if (!g || g.status === 'clos') throw new Error('Objectif introuvable ou clos.');
+    const s = byId(D.fin, g.fin), c = byId(D.fin, p.counter);
+    if (!c || !c.active) throw new Error('Compte de contrepartie introuvable.');
+    if (s.id === c.id) throw new Error('Les deux comptes doivent être différents.');
+    if (!p.deposit && p.amount > goalBalance(D, g)) throw new Error('Retrait supérieur au montant constitué.');
+    const dr = p.deposit ? s : c, cr = p.deposit ? c : s;
+    const id = post(D, { type: 'epargne', label: (p.deposit ? 'Versement épargne – ' : 'Retrait épargne – ') + g.name, amount: p.amount, date: p.date || today(), note: p.note,
+      entries: [{ acc: dr.acc, fin: dr.id, dir: 'D', amt: p.amount }, { acc: cr.acc, fin: cr.id, dir: 'C', amt: p.amount }] });
+    g.moves.push({ op: id, type: p.deposit ? 'versement' : 'retrait', amt: p.amount, date: p.date || today() });
+    return id;
+  });
+}
+
+/* ---------- patrimoine ---------- */
+function createAsset(D, p) {
+  return tx(D, () => {
+    if (!p.name || !p.name.trim() || !isInt(p.value) || p.value <= 0) throw new Error('Désignation et valeur d’acquisition positive obligatoires.');
+    const f = byId(D.fin, p.fin); if (!f || !f.active) throw new Error('Compte financier indisponible.');
+    const date = p.date || today();
+    const op = post(D, { type: 'acquisition', label: 'Acquisition – ' + p.name.trim(), amount: p.value, date, note: p.location,
+      entries: [{ acc: accByCode(D, '211').id, dir: 'D', amt: p.value }, { acc: f.acc, fin: f.id, dir: 'C', amt: p.value }] });
+    const a = { id: nid(D, 'asset'), name: p.name.trim(), cat: p.cat || 'autre', acq: p.value, date, location: p.location || '', status: 'actif',
+      vals: [], events: [{ op, type: 'acquisition' }] };
+    D.assets.push(a); log(D, 'patrimoine', a.id, 'acquisition', a.name + '|' + p.value); return a.id;
+  });
+}
+function addValuation(D, assetId, value, source, date) {
+  const a = byId(D.assets, assetId); if (!a) throw new Error('Bien introuvable.');
+  if (!isInt(value) || value < 0) throw new Error('La valeur estimée doit être un entier positif ou nul.');
+  a.vals.push({ id: nid(D, 'val'), date: date || today(), value, source: source || 'estimation' });
+}
+function assetValue(a) {
+  if (!a.vals.length) return a.acq;
+  return a.vals.slice().sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : y.id - x.id)[0].value;
+}
+function sellAsset(D, p) { // cession : écart avec la valeur comptable → 703 (gain) ou 601 (perte)
+  return tx(D, () => {
+    const a = byId(D.assets, p.asset); if (!a || a.status !== 'actif') throw new Error('Bien introuvable ou déjà cédé.');
+    if (!isInt(p.price) || p.price < 0) throw new Error('Prix de cession invalide.');
+    const f = byId(D.fin, p.fin); if (!f || !f.active) throw new Error('Compte financier indisponible.');
+    const dr = [], cr = [{ acc: accByCode(D, '211').id, dir: 'C', amt: a.acq }];
+    if (p.price > 0) dr.push({ acc: f.acc, fin: f.id, dir: 'D', amt: p.price });
+    const diff = p.price - a.acq;
+    if (diff > 0) cr.push({ acc: accByCode(D, '703').id, dir: 'C', amt: diff });
+    if (diff < 0) dr.push({ acc: accByCode(D, '601').id, dir: 'D', amt: -diff });
+    const total = a.acq + Math.max(diff, 0);
+    const op = post(D, { type: 'cession', label: 'Cession – ' + a.name, amount: total, date: p.date || today(), entries: [...dr, ...cr] });
+    a.status = 'cede'; a.events.push({ op, type: 'cession' }); log(D, 'patrimoine', a.id, 'cession', a.name + '|' + p.price);
+    return op;
+  });
+}
+
+/* ---------- dettes et créances ---------- */
+function createCommitment(D, p) {
+  return tx(D, () => {
+    if (!['dette', 'creance'].includes(p.type) || !isInt(p.principal) || p.principal <= 0 || !p.counterparty || !p.counterparty.trim()) throw new Error('Engagement invalide.');
+    const f = byId(D.fin, p.fin); if (!f || !f.active) throw new Error('Compte financier actif obligatoire.');
+    if (p.due && !validDate(p.due)) throw new Error('Échéance invalide.');
+    const third = accByCode(D, p.type === 'dette' ? '401' : '411');
+    const entries = p.type === 'dette'
+      ? [{ acc: f.acc, fin: f.id, dir: 'D', amt: p.principal }, { acc: third.id, dir: 'C', amt: p.principal }]
+      : [{ acc: third.id, dir: 'D', amt: p.principal }, { acc: f.acc, fin: f.id, dir: 'C', amt: p.principal }];
+    const op = post(D, { type: p.type, label: (p.type === 'dette' ? 'Réception dette – ' : 'Prêt accordé – ') + p.counterparty.trim(), amount: p.principal, date: p.date || today(), entries, note: p.note });
+    const c = { id: nid(D, 'com'), type: p.type, counterparty: p.counterparty.trim(), nature: p.nature || '', principal: p.principal, date: p.date || today(),
+      due: p.due || null, rate: p.rate || 0, fin: f.id, op, settlements: [] };
+    D.commitments.push(c); log(D, 'engagement', c.id, 'creation', c.type + '|' + c.counterparty + '|' + c.principal); return c.id;
+  });
+}
+function outstanding(D, c) {
+  let paid = 0;
+  for (const s of c.settlements) { const o = byId(D.ops, s.op); if (o && o.status === 'validee' && !o.rev) paid += s.principal; }
+  return c.principal - paid;
+}
+function commitmentStatus(D, c) { const o = byId(D.ops, c.op); if (o.rev) return 'annule'; return outstanding(D, c) <= 0 ? 'solde' : 'en_cours'; }
+function settle(D, p) { // p: com, principal, interest, fees, date, note
+  return tx(D, () => {
+    const c = byId(D.commitments, p.com); if (!c) throw new Error('Engagement introuvable.');
+    const principal = p.principal || 0, interest = p.interest || 0, fees = p.fees || 0;
+    if ([principal, interest, fees].some(x => !isInt(x) || x < 0) || principal + interest + fees <= 0) throw new Error('Montants du règlement invalides.');
+    const st = commitmentStatus(D, c); if (st !== 'en_cours') throw new Error('Cet engagement n’est plus ouvert.');
+    if (principal > outstanding(D, c)) throw new Error('Le capital réglé dépasse le capital restant.');
+    const f = byId(D.fin, p.fin || c.fin); if (!f || !f.active) throw new Error('Compte financier indisponible.');
+    const third = accByCode(D, c.type === 'dette' ? '401' : '411');
+    const intAcc = accByCode(D, c.type === 'dette' ? '607' : '704'), feeAcc = accByCode(D, c.type === 'dette' ? '601' : '703');
+    const total = principal + interest + fees, e = [];
+    if (c.type === 'dette') {
+      if (principal) e.push({ acc: third.id, dir: 'D', amt: principal });
+      if (interest) e.push({ acc: intAcc.id, dir: 'D', amt: interest });
+      if (fees) e.push({ acc: feeAcc.id, dir: 'D', amt: fees });
+      e.push({ acc: f.acc, fin: f.id, dir: 'C', amt: total });
+    } else {
+      e.push({ acc: f.acc, fin: f.id, dir: 'D', amt: total });
+      if (principal) e.push({ acc: third.id, dir: 'C', amt: principal });
+      if (interest) e.push({ acc: intAcc.id, dir: 'C', amt: interest });
+      if (fees) e.push({ acc: feeAcc.id, dir: 'C', amt: fees });
+    }
+    const op = post(D, { type: 'reglement_' + c.type, label: (c.type === 'dette' ? 'Remboursement – ' : 'Encaissement créance – ') + c.counterparty,
+      amount: total, date: p.date || today(), entries: e, note: p.note });
+    c.settlements.push({ op, principal, interest, fees, date: p.date || today() });
+    return op;
+  });
+}
+
+/* ---------- situation globale ---------- */
+function netWorth(D) {
+  const bal = finBalances(D); let treasury = 0; for (const f of D.fin) if (f.active) treasury += bal.get(f.id) || 0;
+  const assets = D.assets.filter(a => a.status === 'actif').reduce((s, a) => s + assetValue(a), 0);
+  let recv = 0, debt = 0;
+  for (const c of D.commitments) if (commitmentStatus(D, c) === 'en_cours') { if (c.type === 'creance') recv += outstanding(D, c); else debt += outstanding(D, c); }
+  return { treasury, assets, recv, debt, total: treasury + assets + recv - debt };
+}
+
+/* ---------- contrôle d'intégrité (balance des comptes + règles) ---------- */
+function trialBalance(D) {
+  const m = new Map();
+  for (const o of ledgerOps(D)) for (const e of o.entries) {
+    const r = m.get(e.acc) || { d: 0, c: 0 }; if (e.dir === 'D') r.d += e.amt; else r.c += e.amt; m.set(e.acc, r);
+  }
+  const rows = D.accounts.filter(a => m.has(a.id)).map(a => ({ code: a.code, name: a.name, d: m.get(a.id).d, c: m.get(a.id).c }));
+  return { rows, d: rows.reduce((s, r) => s + r.d, 0), c: rows.reduce((s, r) => s + r.c, 0) };
+}
+function integrity(D) {
+  const p = [], refs = new Set();
+  for (const o of D.ops) {
+    if (refs.has(o.ref)) p.push('Référence en double : ' + o.ref); refs.add(o.ref);
+    try { validateEntries(o.amount, o.entries); } catch (e) { if (o.type !== 'cession' && o.type !== 'reglement_dette' && o.type !== 'reglement_creance') p.push(o.ref + ' : ' + e.message); else {
+      const d = o.entries.filter(x => x.dir === 'D').reduce((s, x) => s + x.amt, 0), c = o.entries.filter(x => x.dir === 'C').reduce((s, x) => s + x.amt, 0); if (d !== c) p.push(o.ref + ' : écritures déséquilibrées'); } }
+    if (o.rev && (!byId(D.ops, o.rev) || byId(D.ops, o.rev).revOf !== o.id)) p.push(o.ref + ' : contre-passation incohérente');
+  }
+  const tb = trialBalance(D); if (tb.d !== tb.c) p.push('Balance générale déséquilibrée : débit ' + tb.d + ' ≠ crédit ' + tb.c);
+  for (const [fid, b] of finBalances(D)) if (b < 0) p.push('Solde négatif sur ' + byId(D.fin, fid).name);
+  for (const g of D.goals) if (goalBalance(D, g) < 0) p.push('Objectif négatif : ' + g.name);
+  for (const c of D.commitments) if (outstanding(D, c) < 0) p.push('Engagement sur-réglé : ' + c.counterparty);
+  return { problems: p, tb };
+}
+
+/* ---------- formats ---------- */
+function fmt(n) {
+  n = Math.round(+n || 0); const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (n < 0 ? '-' : '') + s;
+}
+function parseAmount(s) { const t = String(s == null ? '' : s).replace(/[\s  ]/g, ''); if (!/^\d+$/.test(t)) return NaN; const n = Number(t); return isInt(n) ? n : NaN; }
+function frDate(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
+function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCsv(rows) { return '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'); }
+
+/* ---------- PDF (A4, Helvetica, multi-pages, sans bibliothèque) ---------- */
+const W_REG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const W_BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,556,556,778,556,556,500,389,280,389,584];
+function pdfEnc(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[  ]/g, ' ').replace(/[^\x20-\x7e\xa1-\xff]/g, '?'); }
+function textWidth(s, size, bold) {
+  const T = bold ? W_BOLD : W_REG; let w = 0;
+  for (const ch of pdfEnc(s)) { const c = ch.normalize('NFD')[0].charCodeAt(0); w += (c >= 32 && c <= 126) ? T[c - 32] : 556; }
+  return w * size / 1000;
+}
+function fitText(s, size, bold, maxw) {
+  s = pdfEnc(s); if (textWidth(s, size, bold) <= maxw) return s;
+  while (s.length > 1 && textWidth(s + '...', size, bold) > maxw) s = s.slice(0, -1);
+  return s + '...';
+}
+const pdfStr = s => '(' + pdfEnc(s).replace(/[\\()]/g, '\\$&') + ')';
+/* spec : { title, subtitle, footer, sections:[{heading, cols:[{label,w,right}], rows:[[..]], total:[..]}] } ; w en points, somme ≤ 515 */
+function pdfReport(spec) {
+  const PW = 595, PH = 842, M = 40, pages = []; let ops, y;
+  const col = c => c.join(' ');
+  const text = (x, yy, s, size, o) => { o = o || {}; const t = fitText(s, size, o.bold, o.maxw || 9999); let xx = x;
+    if (o.right) xx = x - textWidth(t, size, o.bold); ops.push('BT ' + col(o.color || [.1, .14, .18]) + ' rg /' + (o.bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + xx.toFixed(2) + ' ' + yy.toFixed(2) + ' Td ' + pdfStr(t) + ' Tj ET'); };
+  const rect = (x, yy, w, h, c) => ops.push(col(c) + ' rg ' + x + ' ' + yy + ' ' + w + ' ' + h + ' re f');
+  const newPage = () => { ops = []; pages.push(ops); y = PH - M; };
+  newPage();
+  rect(0, PH - 64, PW, 64, [.09, .42, .34]);
+  text(M, PH - 32, spec.title, 17, { bold: true, color: [1, 1, 1] });
+  if (spec.subtitle) text(M, PH - 50, spec.subtitle, 9.5, { color: [.88, .96, .93] });
+  y = PH - 90;
+  for (const s of spec.sections) {
+    const head = () => { rect(M, y - 5, PW - 2 * M, 17, [.89, .95, .93]); let x = M + 4;
+      for (const c of s.cols) { text(c.right ? x + c.w - 8 : x, y, c.label, 8.5, { bold: true, right: c.right, maxw: c.w - 6 }); x += c.w; } y -= 20; };
+    if (y < 120) newPage();
+    text(M, y, s.heading, 11.5, { bold: true, color: [.09, .42, .34] }); y -= 16; head();
+    const row = (r, bold) => { let x = M + 4;
+      s.cols.forEach((c, i) => { text(c.right ? x + c.w - 8 : x, y, r[i] == null ? '' : r[i], 8.5, { bold, right: c.right, maxw: c.w - 8 }); x += c.w; }); y -= 14; };
+    s.rows.forEach((r, i) => { if (y < 70) { newPage(); head(); } if (i % 2) rect(M, y - 4, PW - 2 * M, 14, [.97, .98, .98]); row(r, false); });
+    if (s.total) { if (y < 70) { newPage(); head(); } rect(M, y + 10, PW - 2 * M, .6, [.6, .65, .65]); row(s.total, true); }
+    y -= 12;
+  }
+  const n = pages.length;
+  pages.forEach((p, i) => { ops = p; text(PW / 2, 24, (spec.footer || '') + '  -  page ' + (i + 1) + '/' + n, 7.5, { color: [.45, .5, .5], right: false }); });
+  const objs = [null, '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [' + pages.map((_, i) => (5 + i * 2) + ' 0 R').join(' ') + '] /Count ' + n + ' >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((p, i) => { const c = p.join('\n');
+    objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>');
+    objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); });
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+  for (let i = 1; i < objs.length; i++) { off[i] = out.length; out += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  const xr = out.length;
+  out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n' + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+  return out;
+}
+
+/* ---------- sauvegarde chiffrée (WebCrypto) : GFPB2 | sel16 | iv12 | AES-256-GCM(JSON) ---------- */
+const PBKDF2_ITER = 600000;
+async function deriveKey(cr, password, salt, iter) {
+  const base = await cr.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return cr.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptBackup(cr, D, password) {
+  if (!password || password.length < 10) throw new Error('Utilisez un mot de passe de sauvegarde d’au moins 10 caractères.');
+  const salt = cr.getRandomValues(new Uint8Array(16)), iv = cr.getRandomValues(new Uint8Array(12));
+  const magic = new TextEncoder().encode('GFPB2'), key = await deriveKey(cr, password, salt, PBKDF2_ITER);
+  const ct = new Uint8Array(await cr.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: magic }, key, new TextEncoder().encode(JSON.stringify(D))));
+  const out = new Uint8Array(5 + 16 + 12 + ct.length); out.set(magic, 0); out.set(salt, 5); out.set(iv, 21); out.set(ct, 33); return out;
+}
+async function decryptBackup(cr, bytes, password) {
+  const magic = new TextEncoder().encode('GFPB2');
+  if (bytes.length < 50 || magic.some((b, i) => bytes[i] !== b)) throw new Error('Fichier de sauvegarde GFP invalide.');
+  const key = await deriveKey(cr, password, bytes.slice(5, 21), PBKDF2_ITER);
+  let plain; try { plain = await cr.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(21, 33), additionalData: magic }, key, bytes.slice(33)); }
+  catch (e) { throw new Error('Mot de passe incorrect ou fichier altéré.'); }
+  const D = JSON.parse(new TextDecoder().decode(plain));
+  if (!D || !Array.isArray(D.ops) || !Array.isArray(D.accounts)) throw new Error('Le fichier ne contient pas une base GFP reconnue.');
+  const chk = integrity(D); if (chk.problems.length) throw new Error('Sauvegarde incohérente : ' + chk.problems[0]);
+  return D;
+}
+async function hashPin(cr, pin, saltB64) {
+  const salt = saltB64 ? Uint8Array.from(atob(saltB64), c => c.charCodeAt(0)) : cr.getRandomValues(new Uint8Array(16));
+  const base = await cr.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await cr.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, 256));
+  const b64 = a => btoa(String.fromCharCode(...a));
+  return { salt: b64(salt), hash: b64(bits) };
+}
+
+if (typeof module !== 'undefined') module.exports = { newDB, nid, accByCode, byId, today, ymd, validDate, tx, post, validateDraft, deleteDraft, createFinAccount, closeFinAccount,
+  postSimple, reverse, periodTotals, monthRange, createBudget, budgetProgress, budgetAlerts, createGoal, goalBalance, goalStatus, goalMove, createAsset, addValuation, assetValue,
+  sellAsset, createCommitment, outstanding, commitmentStatus, settle, netWorth, trialBalance, integrity, finBalance, finBalances, businessOps, ledgerOps, fmt, parseAmount,
+  frDate, toCsv, pdfReport, encryptBackup, decryptBackup, hashPin, validateEntries, FIN_TYPES, FIN_LABELS, OP_LABELS, log };
+
+</script>
+<script>
+/* ===== GFP — interface (PWA hors connexion) ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'gfp.db.v1';
+let D, S = { view: 'home', month: today().slice(0, 7), type: '', q: '', rep: null, unlocked: false };
+
+/* ---------- stockage ---------- */
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && Array.isArray(d.ops)) return d; } } catch (e) { }
+  return newDB();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
+  catch (e) { toast('Enregistrement impossible : espace de stockage plein ou refusé. Faites une sauvegarde.', 'err'); return false; }
+}
+function mutate(fn) { const r = fn(); save(); render(); return r; }          // lève l'erreur (formulaires)
+function commit(fn, ok) { try { mutate(fn); if (ok) toast(ok); } catch (e) { toast(e.message, 'err'); render(); } }
+let toastT;
+function toast(msg, kind) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind || ''); clearTimeout(toastT);
+  toastT = setTimeout(() => t.className = '', kind === 'err' ? 6000 : 2600);
+}
+const money = n => fmt(n).replace(/ /g, ' ') + ' ' + (D.prefs.currency || 'FCFA');
+const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const monthLabel = ym => MOIS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const shiftMonth = (ym, d) => { const t = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + d, 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); };
+const finName = id => (byId(D.fin, id) || { name: '?' }).name;
+const catName = id => id ? (byId(D.cats, id) || { name: '—' }).name : '—';
+const memName = id => id ? (D.members.find(m => m.id === id) || { name: '—' }).name : '';
+
+/* ---------- fenêtres (sheet) et formulaires ---------- */
+function openSheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="panel">' + html + '</div>'; s.classList.add('open'); document.body.classList.add('noscroll'); }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').innerHTML = ''; document.body.classList.remove('noscroll'); }
+function form(title, fields, label, onSubmit, intro) {
+  const V = {}; fields.forEach(f => { V[f.k] = f.value == null ? '' : String(f.value); });
+  const draw = () => {
+    const body = fields.filter(f => !f.show || f.show(V)).map(f => {
+      const opts = typeof f.opts === 'function' ? f.opts(V) : f.opts;
+      if (f.opts && !opts.some(o => String(o.v) === V[f.k])) V[f.k] = opts.length ? String(opts[0].v) : '';
+      let inp;
+      if (f.opts) inp = `<select data-k="${f.k}" ${f.react ? 'data-react=1' : ''}>${opts.map(o => `<option value="${esc(o.v)}" ${String(o.v) === V[f.k] ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>`;
+      else if (f.type === 'area') inp = `<textarea data-k="${f.k}" rows="2">${esc(V[f.k])}</textarea>`;
+      else inp = `<input data-k="${f.k}" type="${f.type === 'num' ? 'text' : f.type || 'text'}" ${f.type === 'num' ? 'inputmode="numeric" autocomplete="off"' : ''} ${f.type === 'password' ? 'autocomplete="off"' : ''} value="${esc(V[f.k])}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ''}>`;
+      return `<label class="fld"><span>${esc(f.label)}${f.req ? ' *' : ''}</span>${inp}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`;
+    }).join('');
+    openSheet(`<h3>${esc(title)}</h3>${intro ? `<p class="muted">${intro}</p>` : ''}<form id="frm" novalidate>${body}<div class="err" id="ferr"></div><div class="btns"><button type="button" data-act="close">Annuler</button><button class="pri">${esc(label)}</button></div></form>`);
+    const frm = $('#frm');
+    frm.addEventListener('input', e => { const k = e.target.dataset.k; if (k) V[k] = e.target.value; });
+    frm.addEventListener('change', e => { const k = e.target.dataset.k; if (k) { V[k] = e.target.value; if (e.target.dataset.react) draw(); } });
+    frm.addEventListener('submit', e => {
+      e.preventDefault(); const out = {};
+      try {
+        for (const f of fields) { if (f.show && !f.show(V)) continue; let v = V[f.k];
+          if (f.type === 'num') { v = String(v).trim() === '' ? null : parseAmount(v); if (v !== null && isNaN(v)) throw new Error('« ' + f.label + ' » : saisissez un nombre entier positif.'); }
+          else if (typeof v === 'string') v = v.trim();
+          if (f.req && (v === '' || v === null)) throw new Error('« ' + f.label + ' » est obligatoire.');
+          out[f.k] = v; }
+        onSubmit(out); closeSheet();
+      } catch (err) { $('#ferr').textContent = err.message; }
+    });
+    const first = frm.querySelector('[data-k]'); if (first && !first.dataset.react && first.tagName === 'INPUT') first.focus({ preventScroll: true });
+  };
+  draw();
+}
+function confirmBox(msg, onYes, yes) {
+  openSheet(`<h3>Confirmation</h3><p>${msg}</p><div class="btns"><button data-act="close">Annuler</button><button class="pri danger" id="cyes">${esc(yes || 'Confirmer')}</button></div>`);
+  $('#cyes').onclick = () => { closeSheet(); onYes(); };
+}
+
+/* ---------- briques HTML ---------- */
+const bar = p => `<div class="bar"><i class="${p >= 100 ? 'bad' : p >= 90 ? 'warn' : ''}" style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
+const empty = t => `<div class="empty">${t}</div>`;
+const card = (inner, cls) => `<section class="card ${cls || ''}">${inner}</section>`;
+const levelTag = l => l === 'urgent' ? '<b class="tag bad">Dépassé</b>' : l === 'attention' ? '<b class="tag warn">≥ 90 %</b>' : '<b class="tag">≥ 75 %</b>';
+function monthBar() { return `<div class="monthbar"><button data-act="mprev" aria-label="Mois précédent">‹</button><b>${monthLabel(S.month)}</b><button data-act="mnext" aria-label="Mois suivant">›</button></div>`; }
+
+/* ---------- vues ---------- */
+const VIEWS = {
+  home() {
+    const [a, b] = monthRange(+S.month.slice(0, 4), +S.month.slice(5, 7)), t = periodTotals(D, a, b), nw = netWorth(D), bal = finBalances(D);
+    const al = budgetAlerts(D), act = D.fin.filter(f => f.active);
+    const ig = integrity(D).problems;
+    const stale = D.ops.length > 5 && (!D.prefs.lastBackup || (Date.now() - D.prefs.lastBackup) > 30 * 864e5);
+    return `${stale ? card(`<b>Sauvegarde conseillée</b><p class="muted">Aucune sauvegarde depuis plus de 30 jours. Vos données sont uniquement sur cet appareil.</p><button class="pri" data-act="backup">Sauvegarder maintenant</button>`, 'note') : ''}
+      ${ig.length ? card(`<b>⚠ Anomalie comptable détectée</b><p class="muted">${esc(ig[0])}</p><button data-act="go" data-v="controle">Ouvrir le contrôle</button>`, 'note bad') : ''}
+      ${card(`<div class="k">Trésorerie disponible</div><div class="big">${money(nw.treasury)}</div><div class="muted">Patrimoine net : <b>${money(nw.total)}</b></div>
+        <div class="row3"><span>Biens<br><b>${money(nw.assets)}</b></span><span>Créances<br><b>${money(nw.recv)}</b></span><span>Dettes<br><b>${money(nw.debt)}</b></span></div>`, 'hero')}
+      ${monthBar()}
+      <div class="grid2">${card(`<div class="k">Revenus</div><div class="val pos">${money(t.income)}</div>`)}${card(`<div class="k">Dépenses</div><div class="val neg">${money(t.expense)}</div>`)}</div>
+      ${card(`<div class="k">Solde du mois</div><div class="val ${t.net < 0 ? 'neg' : 'pos'}">${money(t.net)}</div><div class="muted">Taux d’épargne : ${t.income ? Math.round(t.net * 1000 / t.income) / 10 + ' %' : 'non calculable'}</div>`)}
+      ${al.length ? `<h4>Alertes budgétaires</h4>` + al.map(x => card(`<div class="line"><b>${esc(x.budget)} · ${esc(x.name)}</b>${levelTag(x.level)}</div>${bar(x.pct)}<div class="muted">${Math.round(x.pct)} % — ${money(x.spent)} / ${money(x.planned)}</div>`)).join('') : ''}
+      <h4>Mes comptes</h4>${act.length ? act.map(f => card(`<div class="line"><span><b>${esc(f.name)}</b><br><small class="muted">${FIN_LABELS[f.type]}${f.inst ? ' · ' + esc(f.inst) : ''}</small></span><b>${money(bal.get(f.id) || 0)}</b></div>`)).join('') : empty('Aucun compte. Ajoutez votre premier compte pour commencer.') + `<button class="pri wide" data-act="newfin">Ajouter un compte</button>`}`;
+  },
+  ops() {
+    const [a, b] = monthRange(+S.month.slice(0, 4), +S.month.slice(5, 7)), q = S.q.toLowerCase();
+    let list = D.ops.filter(o => o.date >= a && o.date <= b && (!S.type || o.type === S.type) && (!q || (o.label + ' ' + o.ref + ' ' + catName(o.cat)).toLowerCase().includes(q)));
+    list.sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : y.id - x.id);
+    const opt = ['', 'revenu', 'depense', 'transfert', 'epargne', 'acquisition', 'cession', 'dette', 'creance', 'reglement_dette', 'reglement_creance', 'annulation', 'solde_initial'];
+    return `${monthBar()}<div class="filters"><input id="q" type="search" placeholder="Rechercher…" value="${esc(S.q)}"><select id="ftype">${opt.map(v => `<option value="${v}" ${S.type === v ? 'selected' : ''}>${v ? OP_LABELS[v] : 'Tous les types'}</option>`).join('')}</select></div>
+      ${list.length ? list.map(o => {
+        const sign = o.type === 'revenu' ? '+' : o.type === 'depense' ? '−' : '';
+        const cls = o.type === 'revenu' ? 'pos' : o.type === 'depense' ? 'neg' : '';
+        const tag = o.status === 'brouillon' ? '<b class="tag warn">Brouillon</b>' : o.rev ? '<b class="tag">Annulée</b>' : o.revOf ? '<b class="tag">Contre-passation</b>' : '';
+        return `<button class="item ${o.rev || o.revOf ? 'dim' : ''}" data-act="op" data-id="${o.id}"><span><b>${esc(o.label)}</b>${tag}<br><small class="muted">${frDate(o.date)} · ${OP_LABELS[o.type] || o.type}${o.cat ? ' · ' + esc(catName(o.cat)) : ''}${o.member ? ' · ' + esc(memName(o.member)) : ''}</small></span><b class="${cls}">${sign}${money(o.amount)}</b></button>`;
+      }).join('') : empty('Aucune opération sur cette période.')}
+      <button class="fab" data-act="newop" aria-label="Nouvelle opération">＋</button>`;
+  },
+  budgets() {
+    const list = D.budgets.slice().sort((x, y) => x.start < y.start ? 1 : -1);
+    return `${list.length ? list.map(b => { const pr = budgetProgress(D, b), pl = pr.reduce((s, l) => s + l.planned, 0), sp = pr.reduce((s, l) => s + l.spent, 0);
+      return card(`<div class="line"><b>${esc(b.name)}</b><button class="mini" data-act="delbudget" data-id="${b.id}">Supprimer</button></div><div class="muted">${frDate(b.start)} → ${frDate(b.end)}${b.member ? ' · ' + esc(memName(b.member)) : ''}</div>
+        <div class="line"><span>${money(sp)} / ${money(pl)}</span><b class="${sp > pl ? 'neg' : ''}">${pl ? Math.round(sp * 100 / pl) : 0} %</b></div>${bar(pl ? sp * 100 / pl : 0)}
+        ${pr.map(l => `<div class="sub"><div class="line"><span>${esc(l.name)}</span><span class="${l.remaining < 0 ? 'neg' : ''}">${money(l.spent)} / ${money(l.planned)}</span></div>${bar(l.pct)}</div>`).join('')}`); }).join('') : empty('Aucun budget. Créez un budget mensuel pour suivre vos plafonds par catégorie.')}
+      <button class="fab" data-act="newbudget" aria-label="Nouveau budget">＋</button>`;
+  },
+  epargne() {
+    return `${D.goals.length ? D.goals.slice().reverse().map(g => { const bal = goalBalance(D, g), st = goalStatus(D, g), p = Math.min(100, bal * 100 / g.target);
+      return card(`<div class="line"><b>${esc(g.name)}</b><b class="tag ${st === 'atteint' ? 'ok' : ''}">${st === 'atteint' ? 'Atteint' : st === 'clos' ? 'Clos' : 'En cours'}</b></div>
+        <div class="muted">${esc(finName(g.fin))}${g.due ? ' · échéance ' + frDate(g.due) : ''}</div><div class="line"><span>${money(bal)} / ${money(g.target)}</span><b>${Math.round(p * 10) / 10} %</b></div>${bar(p)}
+        <div class="muted">Reste : ${money(Math.max(0, g.target - bal))}</div>
+        ${st !== 'clos' ? `<div class="btns left"><button data-act="gmove" data-id="${g.id}" data-dep="1">＋ Versement</button><button data-act="gmove" data-id="${g.id}" data-dep="0">− Retrait</button><button class="mini" data-act="gclose" data-id="${g.id}">Clore</button></div>` : ''}`); }).join('') : empty('Aucun objectif d’épargne. Il faut d’abord un compte de type « Épargne ».')}
+      <button class="fab" data-act="newgoal" aria-label="Nouvel objectif">＋</button>`;
+  },
+  plus() {
+    const items = [['comptes', '🏦', 'Comptes financiers'], ['patrimoine', '🏠', 'Patrimoine'], ['dettes', '🤝', 'Dettes et créances'], ['rapports', '📊', 'Analyses et rapports'], ['controle', '🧾', 'Contrôle comptable et journal'], ['reglages', '⚙️', 'Réglages et sauvegarde']];
+    return items.map(i => `<button class="item big" data-act="go" data-v="${i[0]}"><span>${i[1]} <b>${i[2]}</b></span><span>›</span></button>`).join('') + `<p class="muted center">GFP · données conservées sur cet appareil · fonctionne sans internet</p>`;
+  },
+  comptes() {
+    const bal = finBalances(D);
+    return `${D.fin.length ? D.fin.map(f => card(`<div class="line"><span><b>${esc(f.name)}</b>${f.active ? '' : ' <b class="tag">Clôturé</b>'}<br><small class="muted">${FIN_LABELS[f.type]}${f.inst ? ' · ' + esc(f.inst) : ''} · compte ${byId(D.accounts, f.acc).code}</small></span><b>${money(bal.get(f.id) || 0)}</b></div>
+      ${f.active ? `<div class="btns left"><button class="mini" data-act="finops" data-id="${f.id}">Voir les opérations</button><button class="mini" data-act="closefin" data-id="${f.id}">Clôturer</button></div>` : ''}`)).join('') : empty('Aucun compte financier.')}
+      <button class="fab" data-act="newfin" aria-label="Nouveau compte">＋</button>`;
+  },
+  patrimoine() {
+    const nw = netWorth(D);
+    return card(`<div class="k">Valeur estimée des biens</div><div class="big">${money(nw.assets)}</div>`, 'hero') +
+      (D.assets.length ? D.assets.slice().reverse().map(a => card(`<div class="line"><span><b>${esc(a.name)}</b> <b class="tag ${a.status === 'actif' ? '' : 'warn'}">${a.status === 'actif' ? 'Actif' : a.status === 'cede' ? 'Cédé' : 'Annulé'}</b><br><small class="muted">${esc(a.cat)}${a.location ? ' · ' + esc(a.location) : ''} · acquis le ${frDate(a.date)} pour ${money(a.acq)}</small></span><b>${money(assetValue(a))}</b></div>
+        ${a.status === 'actif' ? `<div class="btns left"><button class="mini" data-act="aval" data-id="${a.id}">Réévaluer</button><button class="mini" data-act="asell" data-id="${a.id}">Céder</button></div>` : ''}`)).join('') : empty('Aucun bien enregistré.')) +
+      `<button class="fab" data-act="newasset" aria-label="Nouveau bien">＋</button>`;
+  },
+  dettes() {
+    const part = (type, title) => { const l = D.commitments.filter(c => c.type === type).reverse();
+      return `<h4>${title}</h4>` + (l.length ? l.map(c => { const o = outstanding(D, c), st = commitmentStatus(D, c), pc = (c.principal - o) * 100 / c.principal;
+        return card(`<div class="line"><span><b>${esc(c.counterparty)}</b> <b class="tag ${st === 'solde' ? 'ok' : st === 'annule' ? '' : 'warn'}">${st === 'solde' ? 'Soldé' : st === 'annule' ? 'Annulé' : 'En cours'}</b><br><small class="muted">${esc(c.nature)}${c.due ? ' · échéance ' + frDate(c.due) : ''}</small></span><b>${money(st === 'annule' ? 0 : o)}</b></div>
+          ${st === 'en_cours' ? `${bar(pc)}<div class="muted">Capital initial ${money(c.principal)} · réglé ${Math.round(pc)} %</div><div class="btns left"><button class="mini" data-act="settle" data-id="${c.id}">${type === 'dette' ? 'Rembourser' : 'Encaisser'}</button></div>` : ''}`); }).join('') : empty('Aucun enregistrement.')); };
+    return part('dette', 'Mes dettes') + part('creance', 'Mes créances') + `<button class="fab" data-act="newcom" aria-label="Nouvel engagement">＋</button>`;
+  },
+  rapports() {
+    const r = S.rep || (S.rep = { mode: 'mois', month: today().slice(0, 7), year: today().slice(0, 4), from: today().slice(0, 8) + '01', to: today(), member: '' });
+    const rg = repRange(), t = periodTotals(D, rg[0], rg[1], r.member ? +r.member : null), nw = netWorth(D), bal = finBalances(D);
+    const catRows = type => Object.entries(t.byCat[type]).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<div class="line"><span>${esc(catName(+k))}</span><span>${money(v)} <small class="muted">${Math.round(v * 100 / (type === 'revenu' ? t.income : t.expense))} %</small></span></div>`).join('') || '<p class="muted">Aucune opération.</p>';
+    return card(`<label class="fld"><span>Période</span><select id="rmode"><option value="mois" ${r.mode === 'mois' ? 'selected' : ''}>Mois</option><option value="annee" ${r.mode === 'annee' ? 'selected' : ''}>Année</option><option value="perso" ${r.mode === 'perso' ? 'selected' : ''}>Personnalisée</option></select></label>
+      ${r.mode === 'mois' ? `<label class="fld"><span>Mois</span><input id="rmonth" type="month" value="${r.month}"></label>` : r.mode === 'annee' ? `<label class="fld"><span>Année</span><input id="ryear" type="number" min="2000" max="2100" value="${r.year}"></label>` : `<div class="grid2"><label class="fld"><span>Du</span><input id="rfrom" type="date" value="${r.from}"></label><label class="fld"><span>Au</span><input id="rto" type="date" value="${r.to}"></label></div>`}
+      ${D.members.length ? `<label class="fld"><span>Membre</span><select id="rmember"><option value="">Toute la famille</option>${D.members.map(m => `<option value="${m.id}" ${String(m.id) === r.member ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>` : ''}`) +
+      `<div class="grid2">${card(`<div class="k">Revenus</div><div class="val pos">${money(t.income)}</div>`)}${card(`<div class="k">Dépenses</div><div class="val neg">${money(t.expense)}</div>`)}</div>` +
+      card(`<div class="k">Solde de la période</div><div class="val ${t.net < 0 ? 'neg' : 'pos'}">${money(t.net)}</div><div class="muted">Taux d’épargne : ${t.income ? Math.round(t.net * 1000 / t.income) / 10 + ' %' : 'non calculable'}</div>`) +
+      `<h4>Revenus par catégorie</h4>${card(catRows('revenu'))}<h4>Dépenses par catégorie</h4>${card(catRows('depense'))}` +
+      `<h4>Situation à ce jour</h4>${card(`${D.fin.filter(f => f.active).map(f => `<div class="line"><span>${esc(f.name)}</span><span>${money(bal.get(f.id) || 0)}</span></div>`).join('')}<hr><div class="line"><span>Trésorerie</span><b>${money(nw.treasury)}</b></div><div class="line"><span>Biens</span><span>${money(nw.assets)}</span></div><div class="line"><span>Créances</span><span>${money(nw.recv)}</span></div><div class="line"><span>Dettes</span><span>− ${money(nw.debt)}</span></div><div class="line"><b>Patrimoine net</b><b>${money(nw.total)}</b></div>`)}` +
+      `<div class="btns left"><button class="pri" data-act="pdf">Télécharger le PDF</button><button data-act="csv">Exporter en CSV (Excel)</button>${navigator.canShare ? '<button data-act="sharepdf">Partager</button>' : ''}</div>`;
+  },
+  controle() {
+    const r = integrity(D), tb = r.tb;
+    return card(r.problems.length ? `<b class="neg">${r.problems.length} anomalie(s)</b>` + r.problems.slice(0, 20).map(p => `<p class="muted">• ${esc(p)}</p>`).join('') : `<b class="pos">✔ Comptabilité cohérente</b><p class="muted">Partie double équilibrée, aucun solde négatif, références uniques, annulations cohérentes.</p>`) +
+      `<h4>Balance des comptes</h4>${card(tb.rows.map(x => `<div class="line"><span>${x.code} ${esc(x.name)}</span><span>${fmt(x.d)} | ${fmt(x.c)}</span></div>`).join('') + `<hr><div class="line"><b>Total (débit | crédit)</b><b>${fmt(tb.d)} | ${fmt(tb.c)}</b></div>`)}` +
+      `<div class="btns left"><button data-act="journal">Exporter le journal (CSV)</button></div><h4>Journal d’audit (100 derniers)</h4>` +
+      card(D.audit.slice(-100).reverse().map(a => `<div class="muted aud">${a.t.slice(0, 16).replace('T', ' ')} · ${esc(a.entity)} #${a.id} · <b>${esc(a.action)}</b> ${esc(a.info)}</div>`).join('') || '<p class="muted">Vide.</p>');
+  },
+  reglages() {
+    return card(`<b>Sécurité</b><p class="muted">${D.prefs.pin ? 'Un code PIN verrouille l’application. Il protège l’accès à l’écran, mais pas le fichier de données du navigateur : utilisez aussi le verrouillage du téléphone.' : 'Aucun code PIN défini.'}</p><div class="btns left"><button data-act="setpin">${D.prefs.pin ? 'Changer le PIN' : 'Définir un PIN'}</button>${D.prefs.pin ? '<button data-act="delpin">Retirer le PIN</button>' : ''}</div>`) +
+      card(`<b>Sauvegarde chiffrée</b><p class="muted">Fichier .gfp chiffré (AES-256-GCM, mot de passe de 10 caractères minimum). Dernière sauvegarde : ${D.prefs.lastBackup ? new Date(D.prefs.lastBackup).toLocaleDateString('fr-FR') : 'jamais'}.</p><div class="btns left"><button class="pri" data-act="backup">Créer une sauvegarde</button><button data-act="restore">Restaurer</button></div><input type="file" id="rfile" accept=".gfp" hidden>`) +
+      card(`<b>Membres de la famille</b>${D.members.map(m => `<div class="line"><span>${esc(m.name)}</span><button class="mini" data-act="delmember" data-id="${m.id}">Retirer</button></div>`).join('') || '<p class="muted">Aucun membre.</p>'}<div class="btns left"><button data-act="newmember">Ajouter un membre</button></div>`) +
+      card(`<b>Catégories</b>${['revenu', 'depense'].map(ty => `<div class="muted">${OP_LABELS[ty]}s</div>` + D.cats.filter(c => c.type === ty && c.active).map(c => `<div class="line"><span>${esc(c.name)} <small class="muted">· compte ${byId(D.accounts, c.acc).code}</small></span><button class="mini" data-act="delcat" data-id="${c.id}">Retirer</button></div>`).join('')).join('')}<div class="btns left"><button data-act="newcat">Ajouter une catégorie</button></div>`) +
+      card(`<b>Devise affichée</b><div class="btns left"><button data-act="currency">${esc(D.prefs.currency)} — modifier</button></div>`) +
+      card(`<b>Zone dangereuse</b><p class="muted">Efface toutes les données de cet appareil. Faites d’abord une sauvegarde.</p><button class="danger" data-act="reset">Tout effacer</button>`);
+  }
+};
+const TITLES = { home: 'GFP', ops: 'Opérations', budgets: 'Budgets', epargne: 'Épargne', plus: 'Plus', comptes: 'Comptes financiers', patrimoine: 'Patrimoine', dettes: 'Dettes et créances', rapports: 'Analyses et rapports', controle: 'Contrôle comptable', reglages: 'Réglages' };
+const TABS = [['home', '🏠', 'Accueil'], ['ops', '⇄', 'Opérations'], ['budgets', '🎯', 'Budgets'], ['epargne', '🐷', 'Épargne'], ['plus', '☰', 'Plus']];
+const SUBS = ['comptes', 'patrimoine', 'dettes', 'rapports', 'controle', 'reglages'];
+function repRange() {
+  const r = S.rep;
+  if (r.mode === 'mois') return monthRange(+r.month.slice(0, 4), +r.month.slice(5, 7));
+  if (r.mode === 'annee') return [r.year + '-01-01', r.year + '-12-31'];
+  return [r.from, r.to];
+}
+function render() {
+  if (!S.unlocked && D.prefs.pin) return lockScreen();
+  const v = S.view, sub = SUBS.includes(v);
+  $('#title').textContent = TITLES[v] || 'GFP';
+  $('#back').style.visibility = sub ? 'visible' : 'hidden';
+  $('#main').innerHTML = VIEWS[v]();
+  $('#tabs').innerHTML = TABS.map(t => `<button data-act="go" data-v="${t[0]}" class="${(sub ? 'plus' : v) === t[0] ? 'on' : ''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  $('#lock').classList.remove('open');
+}
+function lockScreen() {
+  const L = $('#lock'); L.classList.add('open');
+  L.innerHTML = `<div class="lockbox"><div class="logo">GFP</div><p>Saisissez votre code PIN</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><div class="err" id="perr"></div><button class="pri" id="pbtn">Déverrouiller</button></div>`;
+  const go = async () => {
+    const wait = (S.lockUntil || 0) - Date.now(); if (wait > 0) { $('#perr').textContent = 'Trop d’essais. Patientez ' + Math.ceil(wait / 1000) + ' s.'; return; }
+    const h = await hashPin(crypto, $('#pin').value, D.prefs.pin.salt);
+    if (h.hash === D.prefs.pin.hash) { S.unlocked = true; S.fails = 0; render(); }
+    else { S.fails = (S.fails || 0) + 1; if (S.fails >= 5) { S.lockUntil = Date.now() + 30000; S.fails = 0; } $('#perr').textContent = 'Code incorrect.'; $('#pin').value = ''; }
+  };
+  $('#pbtn').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#pin') && $('#pin').focus(), 50);
+}
+
+/* ---------- actions ---------- */
+function dl(name, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function pdfBlob(bin) { const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i) & 255; return new Blob([u], { type: 'application/pdf' }); }
+function buildReport() {
+  const r = S.rep, rg = repRange(), mem = r.member ? +r.member : null, t = periodTotals(D, rg[0], rg[1], mem), nw = netWorth(D), bal = finBalances(D), cur = D.prefs.currency || 'FCFA';
+  const m = n => fmt(n) + ' ' + cur;
+  const catSec = (ty, tot, h) => ({ heading: h, cols: [{ label: 'Catégorie', w: 315 }, { label: 'Montant', w: 120, right: true }, { label: '%', w: 80, right: true }],
+    rows: Object.entries(t.byCat[ty]).sort((x, y) => y[1] - x[1]).map(([k, v]) => [catName(+k), m(v), Math.round(v * 100 / tot) + ' %']), total: ['Total', m(tot), ''] });
+  const ops = businessOps(D).filter(o => o.date >= rg[0] && o.date <= rg[1] && (!mem || o.member === mem) && (o.type === 'revenu' || o.type === 'depense')).sort((a, b) => a.date < b.date ? -1 : 1);
+  const secs = [{ heading: 'Synthèse', cols: [{ label: 'Indicateur', w: 315 }, { label: 'Montant', w: 200, right: true }], rows: [['Revenus', m(t.income)], ['Dépenses', m(t.expense)], ['Solde de la période', m(t.net)], ['Taux d’épargne', t.income ? Math.round(t.net * 1000 / t.income) / 10 + ' %' : 'non calculable']] }];
+  if (t.income) secs.push(catSec('revenu', t.income, 'Revenus par catégorie'));
+  if (t.expense) secs.push(catSec('depense', t.expense, 'Dépenses par catégorie'));
+  secs.push({ heading: 'Situation à ce jour', cols: [{ label: 'Élément', w: 315 }, { label: 'Montant', w: 200, right: true }],
+    rows: [...D.fin.filter(f => f.active).map(f => [f.name + ' (' + FIN_LABELS[f.type] + ')', m(bal.get(f.id) || 0)]), ['Biens (valeur estimée)', m(nw.assets)], ['Créances à recevoir', m(nw.recv)], ['Dettes à rembourser', '- ' + m(nw.debt)]], total: ['Patrimoine net', m(nw.total)] });
+  if (ops.length) secs.push({ heading: 'Détail des revenus et dépenses', cols: [{ label: 'Date', w: 65 }, { label: 'Libellé', w: 215 }, { label: 'Catégorie', w: 110 }, { label: 'Montant', w: 125, right: true }],
+    rows: ops.map(o => [frDate(o.date), o.label, catName(o.cat), (o.type === 'depense' ? '- ' : '') + m(o.amount)]) });
+  return pdfReport({ title: 'GFP - Rapport financier', subtitle: 'Période : ' + frDate(rg[0]) + ' au ' + frDate(rg[1]) + (mem ? ' · ' + memName(mem) : ''), footer: 'Généré le ' + frDate(today()), sections: secs });
+}
+async function doBackup() {
+  form('Sauvegarde chiffrée', [{ k: 'pw', label: 'Mot de passe (10 caractères minimum)', type: 'password', req: true }, { k: 'pw2', label: 'Confirmer le mot de passe', type: 'password', req: true }], 'Créer', v => {
+    if (v.pw !== v.pw2) throw new Error('Les deux mots de passe sont différents.');
+    encryptBackup(crypto, D, v.pw).then(bytes => { dl('GFP_sauvegarde_' + today() + '.gfp', new Blob([bytes], { type: 'application/octet-stream' })); D.prefs.lastBackup = Date.now(); save(); render(); toast('Sauvegarde créée. Conservez le mot de passe : il est irrécupérable.'); })
+      .catch(e => toast(e.message, 'err'));
+  }, 'Le fichier est chiffré. <b>Sans le mot de passe, il est impossible à rouvrir.</b>');
+}
+function doRestore(file) {
+  form('Restaurer une sauvegarde', [{ k: 'pw', label: 'Mot de passe de la sauvegarde', type: 'password', req: true }], 'Déchiffrer', v => {
+    file.arrayBuffer().then(buf => decryptBackup(crypto, new Uint8Array(buf), v.pw)).then(nd => {
+      confirmBox(`Cette sauvegarde contient <b>${nd.ops.length}</b> opérations. Elle remplacera <b>toutes</b> les données de cet appareil.`, () => { D = nd; D.prefs = D.prefs || { currency: 'FCFA', pin: null }; save(); S.view = 'home'; render(); toast('Sauvegarde restaurée.'); }, 'Remplacer mes données');
+    }).catch(e => toast(e.message, 'err'));
+  });
+}
+const finOpts = (only) => D.fin.filter(f => f.active && (!only || f.type === only)).map(f => ({ v: f.id, l: f.name }));
+
+const ACTIONS = {
+  close: closeSheet,
+  go(el) { S.view = el.dataset.v; scrollTo(0, 0); render(); },
+  mprev() { S.month = shiftMonth(S.month, -1); render(); }, mnext() { S.month = shiftMonth(S.month, 1); render(); },
+  newfin() {
+    form('Nouveau compte financier', [{ k: 'name', label: 'Nom du compte', req: true, ph: 'Ex. Orange Money' }, { k: 'type', label: 'Type', opts: Object.entries(FIN_LABELS).map(([v, l]) => ({ v, l })), value: 'caisse' },
+      { k: 'inst', label: 'Banque / opérateur' }, { k: 'opening', label: 'Solde initial', type: 'num', value: '0', hint: 'Enregistré en écriture de capital initial.' }],
+      'Créer', v => mutate(() => createFinAccount(D, { name: v.name, type: v.type, inst: v.inst, opening: v.opening || 0 })));
+  },
+  closefin(el) { confirmBox('Clôturer ce compte ? Son solde doit être nul.', () => commit(() => closeFinAccount(D, +el.dataset.id), 'Compte clôturé.')); },
+  finops(el) { S.view = 'ops'; S.q = ''; S.type = ''; render(); toast('Filtrez par libellé pour retrouver les opérations de « ' + finName(+el.dataset.id) + ' ».'); },
+  newop() {
+    if (!D.fin.some(f => f.active)) { toast('Créez d’abord un compte financier.', 'err'); S.view = 'comptes'; return render(); }
+    form('Nouvelle opération', [
+      { k: 'type', label: 'Type', opts: [{ v: 'depense', l: 'Dépense' }, { v: 'revenu', l: 'Revenu' }, { v: 'transfert', l: 'Transfert entre comptes' }], value: 'depense', react: true },
+      { k: 'label', label: 'Libellé', req: true }, { k: 'amount', label: 'Montant', type: 'num', req: true }, { k: 'date', label: 'Date', type: 'date', value: today(), req: true },
+      { k: 'fin', label: v => '', opts: finOpts() },
+      { k: 'dest', label: 'Compte de destination', opts: v => finOpts().filter(o => String(o.v) !== v.fin), show: v => v.type === 'transfert' },
+      { k: 'cat', label: 'Catégorie', opts: v => [{ v: '', l: '— Autre —' }, ...D.cats.filter(c => c.active && c.type === v.type).map(c => ({ v: c.id, l: c.name }))], show: v => v.type !== 'transfert' },
+      { k: 'member', label: 'Membre concerné', opts: [{ v: '', l: '— Famille —' }, ...D.members.map(m => ({ v: m.id, l: m.name }))], show: () => D.members.length > 0 },
+      { k: 'note', label: 'Observation', type: 'area' },
+      { k: 'draft', label: 'Statut', opts: [{ v: '', l: 'Valider maintenant' }, { v: '1', l: 'Enregistrer en brouillon (sans effet sur les soldes)' }] }
+    ].map(f => f.k === 'fin' ? { ...f, label: 'Compte' } : f), 'Enregistrer', v => mutate(() => postSimple(D, { type: v.type, label: v.label, amount: v.amount, date: v.date, fin: +v.fin, dest: v.dest ? +v.dest : null, cat: v.cat ? +v.cat : null, member: v.member ? +v.member : null, note: v.note, draft: !!v.draft })));
+  },
+  op(el) {
+    const o = byId(D.ops, +el.dataset.id);
+    const rows = o.entries.map(e => { const a = byId(D.accounts, e.acc); return `<tr><td>${a.code} ${esc(a.name)}${e.fin != null ? '<br><small class="muted">' + esc(finName(e.fin)) + '</small>' : ''}</td><td class="r">${e.dir === 'D' ? fmt(e.amt) : ''}</td><td class="r">${e.dir === 'C' ? fmt(e.amt) : ''}</td></tr>`; }).join('');
+    openSheet(`<h3>${esc(o.label)}</h3><p class="muted">${esc(o.ref)} · ${frDate(o.date)} · ${OP_LABELS[o.type] || o.type}${o.cat ? ' · ' + esc(catName(o.cat)) : ''}${o.member ? ' · ' + esc(memName(o.member)) : ''}</p><div class="val">${money(o.amount)}</div>${o.note ? `<p>${esc(o.note)}</p>` : ''}
+      <table class="tbl"><tr><th>Compte</th><th class="r">Débit</th><th class="r">Crédit</th></tr>${rows}</table>${o.rev ? `<p class="muted">Annulée par ${esc(byId(D.ops, o.rev).ref)}.</p>` : ''}${o.revOf ? `<p class="muted">Contre-passation de ${esc(byId(D.ops, o.revOf).ref)}.</p>` : ''}
+      <div class="btns"><button data-act="close">Fermer</button>${o.status === 'brouillon' ? `<button data-act="opdel" data-id="${o.id}">Supprimer</button><button class="pri" data-act="opvalid" data-id="${o.id}">Valider</button>` : (!o.rev && !o.revOf && o.type !== 'annulation' && o.status === 'validee') ? `<button class="danger" data-act="oprev" data-id="${o.id}">Annuler l’opération</button>` : ''}</div>`);
+  },
+  opvalid(el) { closeSheet(); commit(() => validateDraft(D, +el.dataset.id), 'Opération validée.'); },
+  opdel(el) { closeSheet(); commit(() => deleteDraft(D, +el.dataset.id), 'Brouillon supprimé.'); },
+  oprev(el) {
+    const id = +el.dataset.id;
+    form('Annuler l’opération', [{ k: 'why', label: 'Motif (facultatif)' }], 'Annuler l’opération', v => mutate(() => reverse(D, id, v.why)),
+      'Une opération validée n’est jamais modifiée ni effacée : une écriture inverse (contre-passation) est ajoutée.');
+  },
+  newbudget() {
+    const cats = D.cats.filter(c => c.active && c.type === 'depense');
+    form('Nouveau budget mensuel', [{ k: 'name', label: 'Nom', value: 'Budget ' + monthLabel(today().slice(0, 7)), req: true }, { k: 'month', label: 'Mois', type: 'month', value: today().slice(0, 7), req: true },
+      ...(D.members.length ? [{ k: 'member', label: 'Membre (facultatif)', opts: [{ v: '', l: '— Toute la famille —' }, ...D.members.map(m => ({ v: m.id, l: m.name }))] }] : []),
+      ...cats.map(c => ({ k: 'c' + c.id, label: 'Plafond ' + c.name, type: 'num', hint: '' }))],
+      'Créer', v => { const [a, b] = monthRange(+v.month.slice(0, 4), +v.month.slice(5, 7)); const limits = {}; for (const c of cats) if (v['c' + c.id]) limits[c.id] = v['c' + c.id];
+        mutate(() => createBudget(D, { name: v.name, start: a, end: b, limits, member: v.member ? +v.member : null })); });
+  },
+  delbudget(el) { confirmBox('Supprimer ce budget ? Aucune opération n’est modifiée.', () => commit(() => { const i = D.budgets.findIndex(b => b.id === +el.dataset.id); D.budgets.splice(i, 1); log(D, 'budget', +el.dataset.id, 'suppression'); }, 'Budget supprimé.'), 'Supprimer'); },
+  newgoal() {
+    if (!D.fin.some(f => f.active && f.type === 'epargne')) { toast('Créez d’abord un compte de type « Épargne ».', 'err'); S.view = 'comptes'; return render(); }
+    form('Nouvel objectif d’épargne', [{ k: 'name', label: 'Objectif', req: true }, { k: 'target', label: 'Montant cible', type: 'num', req: true }, { k: 'fin', label: 'Compte d’épargne', opts: finOpts('epargne') },
+      { k: 'kind', label: 'Catégorie', opts: ['precaution', 'immobilier', 'equipement', 'familiale', 'professionnelle', 'retraite', 'libre'].map(v => ({ v, l: v[0].toUpperCase() + v.slice(1) })) }, { k: 'due', label: 'Échéance (facultatif)', type: 'date' }],
+      'Créer', v => mutate(() => createGoal(D, { name: v.name, target: v.target, fin: +v.fin, kind: v.kind, due: v.due || null })));
+  },
+  gmove(el) {
+    const g = byId(D.goals, +el.dataset.id), dep = el.dataset.dep === '1';
+    const others = finOpts().filter(o => o.v !== g.fin); if (!others.length) return toast('Un second compte financier est nécessaire.', 'err');
+    form(dep ? 'Versement vers « ' + g.name + ' »' : 'Retrait de « ' + g.name + ' »', [{ k: 'amount', label: 'Montant', type: 'num', req: true, hint: dep ? '' : 'Disponible : ' + money(goalBalance(D, g)) }, { k: 'counter', label: dep ? 'Prélevé sur le compte' : 'Versé sur le compte', opts: others }, { k: 'date', label: 'Date', type: 'date', value: today() }],
+      'Confirmer', v => mutate(() => goalMove(D, { goal: g.id, counter: +v.counter, amount: v.amount, deposit: dep, date: v.date })));
+  },
+  gclose(el) { confirmBox('Clore cet objectif ? Le solde reste sur le compte d’épargne.', () => commit(() => { byId(D.goals, +el.dataset.id).status = 'clos'; log(D, 'epargne', +el.dataset.id, 'cloture'); })); },
+  newasset() {
+    if (!D.fin.some(f => f.active)) { toast('Créez d’abord un compte financier.', 'err'); return; }
+    form('Enregistrer une acquisition', [{ k: 'name', label: 'Désignation', req: true }, { k: 'value', label: 'Valeur d’acquisition', type: 'num', req: true }, { k: 'date', label: 'Date', type: 'date', value: today() },
+      { k: 'cat', label: 'Catégorie', opts: ['immobilier', 'vehicule', 'mobilier', 'placement', 'autre'].map(v => ({ v, l: v[0].toUpperCase() + v.slice(1) })) }, { k: 'location', label: 'Localisation' }, { k: 'fin', label: 'Compte débité', opts: finOpts() }],
+      'Enregistrer', v => mutate(() => createAsset(D, { name: v.name, value: v.value, date: v.date, cat: v.cat, location: v.location, fin: +v.fin })));
+  },
+  aval(el) {
+    const a = byId(D.assets, +el.dataset.id);
+    form('Réévaluer « ' + a.name + ' »', [{ k: 'value', label: 'Nouvelle valeur estimée', type: 'num', req: true, value: assetValue(a) }, { k: 'source', label: 'Source', value: 'estimation personnelle' }, { k: 'date', label: 'Date', type: 'date', value: today() }],
+      'Enregistrer', v => mutate(() => addValuation(D, a.id, v.value, v.source, v.date)));
+  },
+  asell(el) {
+    const a = byId(D.assets, +el.dataset.id);
+    form('Céder « ' + a.name + ' »', [{ k: 'price', label: 'Prix de cession', type: 'num', req: true }, { k: 'fin', label: 'Compte crédité', opts: finOpts() }, { k: 'date', label: 'Date', type: 'date', value: today() }],
+      'Enregistrer la cession', v => mutate(() => sellAsset(D, { asset: a.id, price: v.price, fin: +v.fin, date: v.date })), 'La plus-value ou moins-value est calculée par rapport à la valeur d’acquisition ' + money(a.acq) + '.');
+  },
+  newcom() {
+    if (!D.fin.some(f => f.active)) { toast('Créez d’abord un compte financier.', 'err'); return; }
+    form('Nouvel engagement', [{ k: 'type', label: 'Type', opts: [{ v: 'dette', l: 'Dette (j’ai reçu de l’argent)' }, { v: 'creance', l: 'Créance (j’ai prêté de l’argent)' }] }, { k: 'counterparty', label: 'Tiers / personne', req: true }, { k: 'nature', label: 'Nature' },
+      { k: 'principal', label: 'Capital', type: 'num', req: true }, { k: 'date', label: 'Date', type: 'date', value: today() }, { k: 'due', label: 'Échéance (facultatif)', type: 'date' }, { k: 'fin', label: 'Compte concerné', opts: finOpts() }],
+      'Enregistrer', v => mutate(() => createCommitment(D, { type: v.type, counterparty: v.counterparty, nature: v.nature, principal: v.principal, date: v.date, due: v.due || null, fin: +v.fin })));
+  },
+  settle(el) {
+    const c = byId(D.commitments, +el.dataset.id), o = outstanding(D, c);
+    form((c.type === 'dette' ? 'Rembourser ' : 'Encaisser de ') + c.counterparty, [{ k: 'principal', label: 'Capital', type: 'num', value: o, hint: 'Reste dû : ' + money(o) }, { k: 'interest', label: 'Intérêts', type: 'num', value: '0' }, { k: 'fees', label: 'Frais', type: 'num', value: '0' },
+      { k: 'fin', label: c.type === 'dette' ? 'Payé depuis' : 'Reçu sur', opts: finOpts(), value: c.fin }, { k: 'date', label: 'Date', type: 'date', value: today() }],
+      'Enregistrer', v => mutate(() => settle(D, { com: c.id, principal: v.principal || 0, interest: v.interest || 0, fees: v.fees || 0, fin: +v.fin, date: v.date })));
+  },
+  pdf() { dl('GFP_rapport_' + today() + '.pdf', pdfBlob(buildReport())); },
+  sharepdf() { const f = new File([pdfBlob(buildReport())], 'GFP_rapport_' + today() + '.pdf', { type: 'application/pdf' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Rapport GFP' }).catch(() => { }); else toast('Partage non pris en charge : utilisez le téléchargement.', 'err'); },
+  csv() {
+    const rg = repRange(), mem = S.rep.member ? +S.rep.member : null;
+    const rows = [['Date', 'Référence', 'Type', 'Libellé', 'Catégorie', 'Membre', 'Montant', 'Statut']];
+    D.ops.filter(o => o.date >= rg[0] && o.date <= rg[1] && (!mem || o.member === mem) && o.status === 'validee').sort((a, b) => a.date < b.date ? -1 : 1)
+      .forEach(o => rows.push([frDate(o.date), o.ref, OP_LABELS[o.type] || o.type, o.label, o.cat ? catName(o.cat) : '', memName(o.member), o.amount, o.rev ? 'Annulée' : o.revOf ? 'Contre-passation' : 'Validée']));
+    dl('GFP_operations_' + rg[0] + '_' + rg[1] + '.csv', toCsv(rows), 'text/csv;charset=utf-8');
+  },
+  journal() {
+    const rows = [['Date', 'Référence', 'Libellé', 'Compte', 'Intitulé', 'Compte financier', 'Débit', 'Crédit']];
+    ledgerOps(D).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id).forEach(o => o.entries.forEach(e => { const a = byId(D.accounts, e.acc);
+      rows.push([frDate(o.date), o.ref, o.label, a.code, a.name, e.fin != null ? finName(e.fin) : '', e.dir === 'D' ? e.amt : '', e.dir === 'C' ? e.amt : '']); }));
+    dl('GFP_journal_' + today() + '.csv', toCsv(rows), 'text/csv;charset=utf-8');
+  },
+  backup: doBackup,
+  restore() { $('#rfile').click(); },
+  setpin() {
+    form(D.prefs.pin ? 'Changer le PIN' : 'Définir un PIN', [{ k: 'p1', label: 'Nouveau PIN (4 à 8 chiffres)', type: 'password', req: true }, { k: 'p2', label: 'Confirmer le PIN', type: 'password', req: true }], 'Enregistrer', v => {
+      if (!/^\d{4,8}$/.test(v.p1)) throw new Error('Le PIN doit contenir 4 à 8 chiffres.'); if (v.p1 !== v.p2) throw new Error('Les deux codes sont différents.');
+      hashPin(crypto, v.p1).then(h => { D.prefs.pin = h; save(); S.unlocked = true; render(); toast('PIN enregistré.'); });
+    });
+  },
+  delpin() { form('Retirer le PIN', [{ k: 'p', label: 'PIN actuel', type: 'password', req: true }], 'Retirer', v => { hashPin(crypto, v.p, D.prefs.pin.salt).then(h => { if (h.hash !== D.prefs.pin.hash) return toast('PIN incorrect.', 'err'); D.prefs.pin = null; save(); render(); toast('PIN retiré.'); }); }); },
+  newmember() { form('Nouveau membre', [{ k: 'name', label: 'Prénom / nom', req: true }], 'Ajouter', v => mutate(() => { if (D.members.some(m => m.name.toLowerCase() === v.name.toLowerCase())) throw new Error('Ce membre existe déjà.'); D.members.push({ id: nid(D, 'mem'), name: v.name }); })); },
+  delmember(el) { const id = +el.dataset.id; confirmBox('Retirer ce membre ? Ses opérations conservent l’historique mais perdent l’attribution.', () => commit(() => { D.members = D.members.filter(m => m.id !== id); D.ops.forEach(o => { if (o.member === id) o.member = null; }); D.budgets.forEach(b => { if (b.member === id) b.member = null; }); })); },
+  newcat() {
+    form('Nouvelle catégorie', [{ k: 'name', label: 'Nom', req: true }, { k: 'type', label: 'Type', opts: [{ v: 'depense', l: 'Dépense' }, { v: 'revenu', l: 'Revenu' }], react: true },
+      { k: 'acc', label: 'Compte comptable', opts: v => D.accounts.filter(a => a.cls === (v.type === 'depense' ? 6 : 7)).map(a => ({ v: a.id, l: a.code + ' – ' + a.name })) }], 'Ajouter',
+      v => mutate(() => { if (D.cats.some(c => c.active && c.type === v.type && c.name.toLowerCase() === v.name.toLowerCase())) throw new Error('Cette catégorie existe déjà.'); D.cats.push({ id: nid(D, 'cat'), name: v.name, type: v.type, acc: +v.acc, active: true }); }));
+  },
+  delcat(el) { commit(() => { byId(D.cats, +el.dataset.id).active = false; }, 'Catégorie retirée (l’historique est conservé).'); },
+  currency() { form('Devise', [{ k: 'c', label: 'Libellé de la devise', value: D.prefs.currency, req: true }], 'Enregistrer', v => mutate(() => { D.prefs.currency = v.c.slice(0, 8); })); },
+  reset() { form('Tout effacer', [{ k: 'w', label: 'Tapez SUPPRIMER pour confirmer', req: true }], 'Effacer définitivement', v => { if (v.w !== 'SUPPRIMER') throw new Error('Confirmation incorrecte.'); D = newDB(); S.view = 'home'; S.unlocked = false; save(); render(); toast('Données effacées.'); }); }
+};
+
+/* ---------- démarrage ---------- */
+document.addEventListener('click', e => {
+  const sh = $('#sheet'); if (e.target === sh) return closeSheet();
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = ACTIONS[el.dataset.act]; if (f) { e.preventDefault(); f(el); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } });
+document.addEventListener('change', e => {
+  const id = e.target.id; if (id === 'ftype') { S.type = e.target.value; render(); }
+  else if (id === 'rfile') { const f = e.target.files[0]; e.target.value = ''; if (f) doRestore(f); }
+  else if (S.rep && ['rmode', 'rmonth', 'ryear', 'rfrom', 'rto', 'rmember'].includes(id)) { const k = { rmode: 'mode', rmonth: 'month', ryear: 'year', rfrom: 'from', rto: 'to', rmember: 'member' }[id]; if (e.target.value || k === 'member') { S.rep[k] = e.target.value; render(); } }
+});
+$('#back').onclick = () => { S.view = 'plus'; render(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) S.hiddenAt = Date.now();
+  else if (D.prefs.pin && S.hiddenAt && Date.now() - S.hiddenAt > 60000) { S.unlocked = false; closeSheet(); render(); }
+});
+D = load();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
+render();
+
+</script>
+</body>
+</html>
